@@ -18,6 +18,18 @@ class StationVlille:
     longitude: float | None
     mise_a_jour: str
 
+    @property
+    def capacite_totale(self) -> int:
+        """Retourne le nombre total de bornettes actives sur la station."""
+        return self.velos_dispo + self.places_dispo
+
+    @property
+    def taux_remplissage(self) -> float:
+        """Retourne le pourcentage de vélos disponibles (entre 0.0 et 100.0)."""
+        if self.capacite_totale == 0:
+            return 0.0
+        return round((self.velos_dispo / self.capacite_totale) * 100, 1)
+
 
 def fetch_vlille_data(limit: int = 500, uniquement_en_service: bool = False) -> list[StationVlille]:
     """
