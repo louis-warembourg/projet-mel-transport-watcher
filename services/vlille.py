@@ -19,7 +19,7 @@ class StationVlille:
     mise_a_jour: str
 
 
-def fetch_vlille_data(limit: int = 500) -> list[StationVlille]:
+def fetch_vlille_data(limit: int = 500, uniquement_en_service: bool = False) -> list[StationVlille]:
     """
     Récupère l'état en temps réel des stations V'Lille via l'API OGC de la MEL.
     """
@@ -45,6 +45,9 @@ def fetch_vlille_data(limit: int = 500) -> list[StationVlille]:
         props = feature.get("properties") or {}
         etat = props.get("etat") or "INCONNU"
 
+        if uniquement_en_service and etat != "EN SERVICE":
+            continue
+
         stations.append(
             StationVlille(
                 id_station=int(props.get("identifiant_station") or 0),
@@ -67,7 +70,7 @@ def fetch_vlille_data(limit: int = 500) -> list[StationVlille]:
 if __name__ == "__main__":
     print("=== TEST SERVICE V'LILLE (TEMPS RÉEL) ===")
     try:
-        donnees = fetch_vlille_data(limit=500)
+        donnees = fetch_vlille_data(limit=500, uniquement_en_service=True)
         print(f"{len(donnees)} stations récupérées.\n")
         for station in donnees[:5]:
             tpe_info = "CB/TPE" if station.avec_tpe else "Sans TPE"
