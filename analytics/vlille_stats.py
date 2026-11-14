@@ -43,3 +43,24 @@ def statistiques_par_commune(stations: list[StationVlille]) -> dict[str, dict[st
         }
     return stats
 
+if __name__ == "__main__":
+    from services.vlille import fetch_vlille_data
+
+    print("=== TEST ANALYTICS V'LILLE ===")
+    stations = fetch_vlille_data(limit=500, uniquement_en_service=True)
+
+    critiques = detecter_stations_critiques(stations)
+    print(f"\nAlertes globales : {len(critiques['vides'])} stations vides | {len(critiques['saturees'])} stations saturées")
+    if critiques["vides"]:
+        print("  Exemples vides :", ", ".join(s.nom for s in critiques["vides"][:3]))
+    if critiques["saturees"]:
+        print("  Exemples saturées :", ", ".join(s.nom for s in critiques["saturees"][:3]))
+
+    print("\n=== STATISTIQUES PAR COMMUNE ===")
+    stats = statistiques_par_commune(stations)
+    for commune, data in stats.items():
+        print(
+            f"- {commune} ({data['nb_stations']} stations) : "
+            f"{data['velos_dispo']} vélos / {data['places_dispo']} places "
+            f"| Remplissage : {data['taux_global']}% (moy. station : {data['taux_moyen_station']}%)"
+        )
