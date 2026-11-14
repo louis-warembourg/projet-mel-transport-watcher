@@ -15,4 +15,31 @@ def detecter_stations_critiques(stations: list[StationVlille]) -> dict[str, list
         "saturees": [s for s in stations if s.est_saturee],
     }
 
+def statistiques_par_commune(stations: list[StationVlille]) -> dict[str, dict[str, float | int]]:
+    """Calcule les indicateurs agrégés par commune pour les stations en service."""
+    groupes: dict[str, list[StationVlille]] = defaultdict(list)
+    for s in stations:
+        if s.etat == "EN SERVICE":
+            groupes[s.commune].append(s)
+
+    stats: dict[str, dict[str, float | int]] = {}
+    for commune, liste in sorted(groupes.items()):
+        total_velos = sum(s.velos_dispo for s in liste)
+        total_places = sum(s.places_dispo for s in liste)
+        capacite_commune = sum(s.capacite_totale for s in liste)
+
+        taux_global = round((total_velos / capacite_commune) * 100, 1) if capacite_commune > 0 else 0.0
+        
+        taux_moyen_station = round(sum(s.taux_remplissage for s in liste) / len(liste), 1) if liste else 0.0
+
+        stats[commune] = {
+            "nb_stations": len(liste),
+            "velos_dispo": total_velos,
+            "places_dispo": total_places,
+            "taux_global": taux_global,
+            "taux_moyen_station": taux_moyen_station,
+            "nb_stations_vides": sum(1 for s in liste if s.est_vide),
+            "nb_stations_saturees": sum(1 for s in liste if s.est_saturee),
+        }
+    return stats
 
