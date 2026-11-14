@@ -30,6 +30,14 @@ class StationVlille:
             return 0.0
         return round((self.velos_dispo / self.capacite_totale) * 100, 1)
 
+    @property
+    def est_vide(self) -> bool:
+        return self.etat == "EN SERVICE" and self.velos_dispo == 0
+
+    @property
+    def est_saturee(self) -> bool:
+        return self.etat == "EN SERVICE" and self.places_dispo == 0
+
 
 def fetch_vlille_data(limit: int = 500, uniquement_en_service: bool = False) -> list[StationVlille]:
     """
