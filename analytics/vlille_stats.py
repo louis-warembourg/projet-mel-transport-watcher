@@ -61,6 +61,26 @@ def calculate_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) ->
     return round(rayon_terre_km * c, 3)
 
 
+def find_stations_near(stations: list[StationVlille], latitude: float, longitude: float, limite: int = 3, min_velos: int = 1, min_places: int = 1)-> list[tuple[StationVlille, float]]:
+    """
+    Returns the N stations closest to a GPS position, along with their distances in km
+    """
+    resultats: list[tuple[StationVlille, float]] = []
+
+    for s in stations:
+        if s.etat != "EN SERVICE" or s.latitude is None or s.longitude is None:
+            continue
+        if s.velos_dispo < min_velos or s.places_dispo < min_places:
+            continue
+
+        dist = calculate_distance_km(latitude, longitude, s.latitude, s.longitude)
+        resultats.append((s, dist))
+
+    resultats.sort(key=lambda item: item[1])
+    return resultats[:limite]
+
+
+
 if __name__ == "__main__":
     from services.vlille import fetch_vlille_data
 
@@ -82,3 +102,11 @@ if __name__ == "__main__":
             f"{data['velos_dispo']} vélos / {data['places_dispo']} places "
             f"| Remplissage : {data['taux_global']}% (moy. station : {data['taux_moyen_station']}%)"
         )
+
+    print("\n=== STATIONS PROCHES DE GARE LILLE FLANDRES (avec >= 1 vélo) ===")
+    proches = find_stations_near(stations, latitude=50.6365, longitude=3.0698, limite=3, min_velos=1)
+    for station, distance_km in proches:
+        print(
+            f"- {station.nom} ({int(distance_km * 1000)} m) : "
+            f"{station.velos_dispo} vélos / {station.places_dispo} places"
+        )    
