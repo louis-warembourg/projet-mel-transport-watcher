@@ -1,5 +1,7 @@
+import math
 from collections import defaultdict
 from services.vlille import StationVlille
+from services.routing import get_itineraire_pieton
 
 
 def filtrer_par_commune(stations: list[StationVlille], commune: str) -> list[StationVlille]:
@@ -42,6 +44,22 @@ def statistiques_par_commune(stations: list[StationVlille]) -> dict[str, dict[st
             "nb_stations_saturees": sum(1 for s in liste if s.est_saturee),
         }
     return stats
+
+def calculate_distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Calculates the great circle distance (Haversine) in km between two GPS points."""
+    rayon_terre_km = 6371.0
+
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    delta_phi = math.radians(lat2 - lat1)
+    delta_lambda = math.radians(lon2 - lon1)
+
+    a = (
+        math.sin(delta_phi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(delta_lambda / 2) ** 2
+    )
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    return round(rayon_terre_km * c, 3)
+
 
 if __name__ == "__main__":
     from services.vlille import fetch_vlille_data
