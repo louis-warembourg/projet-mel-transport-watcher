@@ -80,6 +80,32 @@ def find_stations_near(stations: list[StationVlille], latitude: float, longitude
     return resultats[:limite]
 
 
+def find_stations_near_gps(stations: list[StationVlille], latitude : float, longitude: float, limite: int = 3, min_velos: int = 0, min_places: int = 0)-> list[dict]:
+    """
+    Find the nearest station based on actual walking time:
+    1. Select the top 6 candidates per bird’s flight (haversine)
+    2. Calculates the actual walking route using OSRM and returns the walking time.
+    """
+    candidates = find_stations_near(stations, latitude, longitude, limite=6, min_velos=0, min_places=0)
+    real_result = []
+    for station, dist_oiseau in candidates:
+        itineraire = get_itineraire_pieton(latitude, longitude, station.latitude, station.longitude)
+        if itineraire is not None:
+            real_dist_km, duree_min = itineraire
+            mode = "GPS (OSRM)"
+        else:
+            real_dist_km = dist_oiseau
+            duree_min = round((dist_oiseau/4.5) * 60, 1)
+            mode = "Estimation (vol d'oiseau)"
+
+        real_result.append({"station": station, "distance_km": real_dist_km, "duree_min": duree_min, "mode": mode})
+
+    real_result.sort(key=lambda item: item["duree_min"])
+    return real_result[:limite]
+
+
+
+
 
 if __name__ == "__main__":
     from services.vlille import fetch_vlille_data
@@ -110,3 +136,16 @@ if __name__ == "__main__":
             f"- {station.nom} ({int(distance_km * 1000)} m) : "
             f"{station.velos_dispo} vélos / {station.places_dispo} places"
         )    
+
+
+    print("\n=== STATIONS PROCHES EN TEMPS RÉEL PIÉTON (Gare Lille Flandres, >= 1 vélo) ===")
+    proches_gps = find_stations_near_gps(
+        stations, latitude=50.6365, longitude=3.0698, limite=3, min_velos=1
+    )
+    for item in proches_gps:
+        st = item["station"]
+        print(
+            f"- {st.nom} : {int(item['distance_km'] * 1000)} m | "
+            f"{item['duree_min']} min à pied [{item['mode']}] "
+            f"({st.velos_dispo} vélos / {st.places_dispo} places)"
+        )
