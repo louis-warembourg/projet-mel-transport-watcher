@@ -22,9 +22,9 @@ class EmpruntVlille:
     commune_arrivee : str
 
 
-def fetch_emprunts_vlille(limit: int = 500, startIndex: int = 0) -> list[EmpruntVlille]:
+def fetch_rentals_vlille(limit: int = 500, startIndex: int = 0) -> list[EmpruntVlille]:
     """
-    Récupère les stats d'emprunt de vélo
+    Retrieves bike rental statistics
     """
     params = {
         "f": "application/json",
@@ -67,26 +67,25 @@ def fetch_emprunts_vlille(limit: int = 500, startIndex: int = 0) -> list[Emprunt
         )
     return stations
 
-def fetch_plusieurs_emprunts(total_cible: int= 5000, taille_page: int = 500) -> list[EmpruntVlille]:
-    tous_les_emprunts: list[EmpruntVlille] = []
-    startIndex = 0
-    while len(tous_les_emprunts) < total_cible:
-        page = fetch_emprunts_vlille(limit=taille_page, startIndex=startIndex)
+def fetch_several_rentals(startIndex: int=0, target_total: int= 5000, page_size: int = 500) -> list[EmpruntVlille]:
+    all_rentals: list[EmpruntVlille] = []
+    while len(all_rentals) < target_total:
+        page = fetch_rentals_vlille(limit=page_size, startIndex= startIndex)
         if not page:
             break
-        tous_les_emprunts.extend(page)
+        all_rentals.extend(page)
         startIndex += len(page)
         time.sleep(0.2)
-    return tous_les_emprunts[:total_cible]
+    return all_rentals[:target_total]
     
 
 
 if __name__ == "__main__":
-    print("=== TEST EMPRUNT V'LILLE (DEPUIS 2025) ===")
+    print("=== V'LILLE RENTALS TRIAL (FROM 2025) ===")
     try:
-        donnees = fetch_plusieurs_emprunts(total_cible=10000, taille_page=500)
-        print(f"{len(donnees)} emprunts récupérés.\n")
-        for emprunt in donnees:
-            print(f"{emprunt.jour_emprunt} : ({emprunt.date_heure_debut[11:-1]}) à {emprunt.nom_station_depart} ----- {emprunt.date_heure_arrivee[11:-1]} à {emprunt.nom_station_arrivee}")
+        data = fetch_several_rentals(total_cible=10000, taille_page=500)
+        print(f"{len(data)} recovered rentals.\n")
+        for rental in data:
+            print(f"{rental.jour_emprunt} : ({rental.date_heure_debut[11:-1]}) à {rental.nom_station_depart} ----- {rental.date_heure_arrivee[11:-1]} à {rental.nom_station_arrivee}")
     except RuntimeError as err:
-        print(f"Échec de récupération : {err}")
+        print(f"Recovery failed : {err}")
