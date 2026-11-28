@@ -1,7 +1,5 @@
 from datetime import datetime, timezone
 from pathlib import Path
-import services.vlille
-import services.emprunts
 import sqlite3
 
 DEFAULT_DB_PATH = Path("data/vlille.db")
@@ -125,7 +123,7 @@ def get_top_travel_routes(limit: int=10, db_path: Path | str = DEFAULT_DB_PATH)-
         db_path : The path to the SQL tables (default "data/vlille.db")
 
     Returns:
-        The dict of the most frequently used stations and the number of times they have been used
+        The list of dict with the most frequently used stations and the number of times they have been used
     """
     with get_connection(db_path) as connection:
         cursor = connection.cursor()
@@ -135,6 +133,30 @@ def get_top_travel_routes(limit: int=10, db_path: Path | str = DEFAULT_DB_PATH)-
         GROUP BY nom_station_depart, nom_station_arrivee
         ORDER BY nb_travel
         desc LIMIT ?''', (limit,))
+        total = [dict(row) for row in cursor.fetchall()]
+    connection.close()
+    return total
+
+
+def get_hourly_usage(db_path: Path | str = DEFAULT_DB_PATH)-> list[dict]:
+    """
+    Return the list of dict with the average number of rentals per hour
+    
+    Args:
+        db_path : The path to the SQL tables (default "data/vlille.db")
+        
+    Returns:
+        The list of dict with the average number of rentals per hour
+    """
+    with get_connection(db_path) as connection:
+        cursor = connection.cursor()
+        cursor.execute('''
+        SELECT substr(date_heure_debut, 12, 2) AS hour, COUNT(*) AS nb_rentals
+        FROM emprunts_vlille
+        GROUP BY hour
+        ORDER BY hour ASC
+        '''
+        )
         total = [dict(row) for row in cursor.fetchall()]
     connection.close()
     return total
@@ -165,3 +187,7 @@ if __name__ == "__main__":
     top = get_top_travel_routes(limit=20, db_path=DEFAULT_DB_PATH)
     for route in top:
         print(f"From {route['nom_station_depart']} to {route['nom_station_arrivee']} : {route['nb_travel']}")
+
+    hourly_usage = get_hourly_usage(db_path=DEFAULT_DB_PATH)
+    for hour in hourly_usage:
+        print(f"{hour['hour']} : {hour['nb_rentals']}")
