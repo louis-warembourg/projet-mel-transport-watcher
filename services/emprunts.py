@@ -83,7 +83,7 @@ def fetch_several_rentals(startIndex: int=0, target_total: int= 5000, page_size:
 if __name__ == "__main__":
     print("=== V'LILLE RENTALS TRIAL (FROM 2025) ===")
     try:
-        data = fetch_several_rentals(total_cible=10000, taille_page=500)
+        data = fetch_several_rentals(target_total=10000, taille_page=500)
         print(f"{len(data)} recovered rentals.\n")
         for rental in data:
             print(f"{rental.jour_emprunt} : ({rental.date_heure_debut[11:-1]}) à {rental.nom_station_depart} ----- {rental.date_heure_arrivee[11:-1]} à {rental.nom_station_arrivee}")

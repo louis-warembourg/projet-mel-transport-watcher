@@ -9,7 +9,6 @@ def get_itineraire_pieton(lat_depart: float, lon_depart: float, lat_arrivee: flo
     et la durée estimée (en minutes) entre deux points GPS.
     Retourne None si le service de routage est indisponible.
     """
-    # Attention : OSRM attend longitude,latitude (et non latitude,longitude)
     coordonnees = f"{lon_depart},{lat_depart};{lon_arrivee},{lat_arrivee}"
     url = f"{OSRM_FOOT_URL}/{coordonnees}"
     params = {"overview": "false"}

@@ -86,7 +86,7 @@ def find_stations_near_gps(stations: list[StationVlille], latitude : float, long
     1. Select the top 6 candidates per bird’s flight (haversine)
     2. Calculates the actual walking route using OSRM and returns the walking time.
     """
-    candidates = find_stations_near(stations, latitude, longitude, limite=6, min_velos=0, min_places=0)
+    candidates = find_stations_near(stations, latitude, longitude, limite=6, min_velos=min_velos, min_places=min_places)
     real_result = []
     for station, dist_oiseau in candidates:
         itineraire = get_itineraire_pieton(latitude, longitude, station.latitude, station.longitude)
@@ -111,7 +111,7 @@ if __name__ == "__main__":
     from services.vlille import fetch_vlille_data
 
     print("=== TEST ANALYTICS V'LILLE ===")
-    stations = fetch_vlille_data(limit=500, uniquement_en_service=True)
+    stations = fetch_vlille_data(limit=500, for_service_use_only=True)
 
     critiques = detecter_stations_critiques(stations)
     print(f"\nAlertes globales : {len(critiques['vides'])} stations vides | {len(critiques['saturees'])} stations saturées")
